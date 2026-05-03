@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'createdAt']) 
+             && data.keys().size() == 4
+             && data.uid == request.auth.uid 
+             && data.email is string 
+             && data.email.size() < 256
+             && data.name is string
+             && data.name.size() < 256;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['userId', 'timestamp', 'issue', 'severity', 'imageUrl', 'status', 'data'])
+             && data.keys().size() == 7
+             && data.userId == request.auth.uid
+             && data.issue is string && data.issue.size() < 1000
+             && data.severity is string && data.severity.size() < 50
+             && (data.imageUrl == null || (data.imageUrl is string && data.imageUrl.size() < 2000000))
+             && data.status in ['open', 'in-progress', 'resolved']
+             && data.data is map;
+    }
+
+    // Connection test document
+    match /_connection_test_/{ping} {
+      allow read: if true;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && isValidId(userId);
+      allow update: if isOwner(userId) && (
+        // Allow initial setup matching what App.tsx does
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'createdAt'])) ||
+        // Allow profile edits
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['preferredLanguage', 'name']))
+      ) && isValidId(userId);
+    }
+
+    // Reports collection
+    match /reports/{reportId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid && isValidId(reportId);
+      allow create: if isSignedIn() && isValidReport(request.resource.data);
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid 
+                    && isValidReport(request.resource.data)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                    && isValidId(reportId);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid && isValidId(reportId);
+    }
+  }
+}

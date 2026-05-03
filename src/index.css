@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900;
+  }
+}
+
+.glass-panel {
+  @apply bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)];
+}
+
+.onboarding-gradient {
+  @apply bg-gradient-to-b from-white via-white to-emerald-50/50;
+}
+
+.sos-banner {
+  @apply bg-emerald-700 text-white shadow-[0_10px_25px_rgba(5,150,105,0.2)];
+}
+
+.nav-active {
+  @apply text-emerald-600;
+}
+
+.category-card {
+  @apply flex flex-col items-center justify-center p-4 rounded-2xl bg-white border border-slate-100 transition-all hover:border-emerald-200 hover:shadow-md active:scale-95;
+}

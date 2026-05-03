@@ -1,0 +1,14 @@
+{
+  "name": "AgriScan SOS",
+  "description": "Professional agricultural emergency and diagnostic platform. AI-powered pathology analysis, real-time rescue plans, and local community alerts for farmers.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "AI Biomass Pathological Analysis",
+    "On-field Emergency SOS",
+    "Expert Consultation Network",
+    "Precision Weather Forecasting",
+    "Local Outbreak Monitoring"
+  ]
+}
